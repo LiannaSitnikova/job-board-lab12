@@ -1,6 +1,13 @@
 import { httpClient } from '../api/httpClient';
-import type { ApiRemotiveJob, Job, JobCategoryItem, JobSortBy, PaginatedJobsResult, RemotiveJobsResponse} from '../types/job';
 import { sortJobsList } from '../utils/jobHelpers';
+import type {
+  ApiRemotiveJob,
+  Job,
+  JobCategoryItem,
+  JobSortBy,
+  PaginatedJobsResult,
+  RemotiveJobsResponse,
+} from '../types/job';
 
 function cleanHtml(html: string): string {
   if (html && html.trim().length > 0) {
@@ -37,30 +44,35 @@ export interface GetJobsParams {
 
 export const jobRepository = {
   async getJobs(params: GetJobsParams = {}): Promise<PaginatedJobsResult> {
-    const search = params.search ?? '';
+    const search = (params.search ?? '').trim().toLowerCase();
     const category = params.category ?? 'all';
     const sortBy = params.sortBy ?? 'newest';
     const page = params.page ?? 1;
-    const pageSize = params.pageSize ?? 8;
+    const pageSize = params.pageSize ?? 6;
 
-    const query = new URLSearchParams();
-    if (search.trim()) {
-      query.set('search', search.trim());
-    }
-    if (category && category !== 'all') {
-      query.set('category', category);
-    }
-
-    const qs = query.toString();
-    const endpoint = qs ? `/remote-jobs?${qs}` : '/remote-jobs';
-
-    const data = await httpClient<RemotiveJobsResponse>(endpoint, {
+    const data = await httpClient<RemotiveJobsResponse>('/remote-jobs', {
       method: 'GET',
       signal: params.signal,
     });
 
     const normalized = (data.jobs || []).map(toJob);
-    const sorted = sortJobsList(normalized, sortBy);
+
+    const filtered = normalized.filter((job) => {
+      const matchesCategory =
+        category === 'all' ||
+        job.category.toLowerCase() === category.toLowerCase();
+
+      const matchesSearch =
+        !search ||
+        job.title.toLowerCase().includes(search) ||
+        job.companyName.toLowerCase().includes(search) ||
+        job.category.toLowerCase().includes(search) ||
+        job.tags.some((tag) => tag.toLowerCase().includes(search));
+
+      return matchesCategory && matchesSearch;
+    });
+
+    const sorted = sortJobsList(filtered, sortBy);
 
     const total = sorted.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -104,7 +116,12 @@ export const jobRepository = {
         name,
         jobsCount,
       }))
-      .sort((a, b) => b.jobsCount - a.jobsCount);
+      .sort((a, b) => {
+        if (b.jobsCount !== a.jobsCount) {
+          return b.jobsCount - a.jobsCount;
+        }
+        return a.name.localeCompare(b.name, 'en');
+      });
   },
 
   async getRelatedJobs(
@@ -113,21 +130,20 @@ export const jobRepository = {
     limit = 3,
     signal?: AbortSignal
   ): Promise<Job[]> {
-    const query = new URLSearchParams();
-    if (category && category !== 'all') {
-      query.set('category', category);
-    }
-    const qs = query.toString();
-    const endpoint = qs ? `/remote-jobs?${qs}` : '/remote-jobs';
-
-    const data = await httpClient<RemotiveJobsResponse>(endpoint, {
+    const data = await httpClient<RemotiveJobsResponse>('/remote-jobs', {
       method: 'GET',
       signal,
     });
 
     return (data.jobs || [])
-      .filter((item) => item.id !== excludeJobId)
-      .slice(0, limit)
-      .map(toJob);
+      .map(toJob)
+      .filter(
+        (job) =>
+          job.id !== excludeJobId &&
+          (!category ||
+            category === 'all' ||
+            job.category.toLowerCase() === category.toLowerCase())
+      )
+      .slice(0, limit);
   },
 };

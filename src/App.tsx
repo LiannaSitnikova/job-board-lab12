@@ -1,21 +1,38 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useJobs } from './hooks/useJobs';
 import { useJobCategories } from './hooks/useJobCategories';
 import { useJobBoardStore } from './store/useJobBoardStore';
+import { JobFilters } from './components/JobFilters';
+import { JobCard } from './components/JobCard';
 import { AsyncStateView } from './components/AsyncStateView';
 import { Pagination } from './components/Pagination';
 import { ToastContainer, type ToastItemData } from './components/ToastContainer';
-import { formatJobDate } from './utils/jobHelpers';
+import type { Job, JobSortBy } from './types/job';
 
 export function App() {
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [category, setCategory] = useState('all');
+  const [sortBy, setSortBy] = useState<JobSortBy>('newest');
   const [page, setPage] = useState(1);
   const [toasts, setToasts] = useState<ToastItemData[]>([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const savedJobIds = useJobBoardStore((state) => state.savedJobIds);
   const applications = useJobBoardStore((state) => state.applications);
   const toggleSavedJob = useJobBoardStore((state) => state.toggleSavedJob);
 
-  const { data, isLoading, error, refetch } = useJobs({
+  const { data, isLoading, isFetching, error, refetch } = useJobs({
+    search: debouncedSearch,
+    category,
+    sortBy,
     page,
     pageSize: 6,
   });
@@ -30,9 +47,17 @@ export function App() {
     setToasts((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleToggleSave = (job: Job) => {
+    const exists = savedJobIds.includes(job.id);
+    toggleSavedJob(job);
+    pushToast(
+      exists ? 'Видалено зі збережених' : 'Вакансію збережено',
+      'info'
+    );
+  };
+
   const jobs = data?.items ?? [];
   const totalPages = data?.totalPages ?? 1;
-  const categoriesCount = categoriesQuery.data?.length ?? 0;
 
   return (
     <div className="min-h-screen bg-gray-100 text-gray-900 flex flex-col">
@@ -41,7 +66,7 @@ export function App() {
           <div>
             <h1 className="text-xl font-bold text-gray-800">Job Board</h1>
             <p className="text-xs text-gray-500">
-              Вакансій знайдено: {data?.total ?? 0} • Категорій: {categoriesCount}
+              Вакансій знайдено: {data?.total ?? 0}
             </p>
           </div>
 
@@ -58,78 +83,58 @@ export function App() {
 
       <main className="flex-1 max-w-4xl w-full mx-auto py-8 px-4">
         <div className="bg-white rounded-xl shadow-md p-6">
-          <div className="flex justify-between items-center gap-2 mb-5">
-            <h2 className="text-2xl font-bold text-gray-800">Актуальні вакансії</h2>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="px-3 py-1.5 text-xs font-medium bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 cursor-pointer"
-            >
-              Оновити
-            </button>
-          </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">
+            Актуальні вакансії
+          </h2>
+
+          <JobFilters
+            search={search}
+            category={category}
+            sortBy={sortBy}
+            categories={categoriesQuery.data ?? []}
+            isFetching={isFetching}
+            onSearchChange={(val) => {
+              setSearch(val);
+            }}
+            onCategoryChange={(val) => {
+              setCategory(val);
+              setPage(1);
+            }}
+            onSortChange={(val) => {
+              setSortBy(val);
+              setPage(1);
+            }}
+            onRefresh={() => {
+              void refetch();
+              pushToast('Список вакансій оновлено', 'info');
+            }}
+          />
 
           <AsyncStateView
             isLoading={isLoading}
             error={error ? error.message : null}
             isEmpty={!isLoading && !error && jobs.length === 0}
-            loadingText="Завантаження вакансій з Remotive..."
-            emptyText="Вакансій не знайдено."
-            onRetry={() => refetch()}
+            loadingText="Завантаження вакансій..."
+            emptyText="За обраними параметрами вакансій не знайдено."
+            onRetry={() => {
+              void refetch();
+            }}
           >
             <div className="space-y-3">
-              {jobs.map((job) => {
-                const isSaved = savedJobIds.includes(job.id);
-                const appRecord = applications[job.id];
-
-                return (
-                  <div
-                    key={job.id}
-                    className="border border-gray-200 rounded-lg p-4 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 bg-white"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="font-semibold text-base text-gray-900">
-                        {job.title}
-                      </h3>
-                      <p className="text-sm text-gray-600">
-                        {job.companyName} • {job.location}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-gray-500">
-                        <span className="bg-gray-100 px-2 py-0.5 rounded">
-                          {job.category}
-                        </span>
-                        <span>{formatJobDate(job.publishedAt)}</span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        toggleSavedJob(job);
-                        pushToast(
-                          isSaved
-                            ? 'Видалено зі збережених'
-                            : 'Вакансію збережено',
-                          'info'
-                        );
-                      }}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md shrink-0 cursor-pointer ${
-                        isSaved
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      {isSaved ? 'Збережено' : 'Зберегти'}
-                    </button>
-                  </div>
-                );
-              })}
+              {jobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  isSaved={savedJobIds.includes(job.id)}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
             </div>
 
             <Pagination
               currentPage={data?.page ?? page}
               totalPages={totalPages}
-              isLoading={isLoading}
+              isLoading={isLoading || isFetching}
               onPageChange={(nextPage) => setPage(nextPage)}
             />
           </AsyncStateView>

@@ -11,14 +11,19 @@ export function formatJobDate(dateString: string): string {
 export function sortJobsList(jobs: Job[], sortBy: JobSortBy): Job[] {
   const copy = [...jobs];
   if (sortBy === 'title-asc') {
-    return copy.sort((a, b) => a.title.localeCompare(b.title));
+    return copy.sort((a, b) => a.title.localeCompare(b.title, 'en'));
   }
   if (sortBy === 'company-asc') {
-    return copy.sort((a, b) => a.companyName.localeCompare(b.companyName));
+    return copy.sort((a, b) => a.companyName.localeCompare(b.companyName, 'en'));
   }
-  return copy.sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-  );
+  return copy.sort((a, b) => {
+    const timeA = Date.parse(a.publishedAt);
+    const timeB = Date.parse(b.publishedAt);
+    if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
+      return timeB - timeA;
+    }
+    return b.id - a.id;
+  });
 }
 
 export function getStatusLabel(status: ApplicationStatus): string {
