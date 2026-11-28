@@ -36,47 +36,26 @@ export const useJobBoardStore = create<JobBoardState>()(
             ? state.savedJobIds.filter((id) => id !== job.id)
             : [...state.savedJobIds, job.id];
 
-          const nextApplications = { ...state.applications };
-          if (!exists && !nextApplications[job.id]) {
-            nextApplications[job.id] = {
-              jobId: job.id,
-              jobTitle: job.title,
-              companyName: job.companyName,
-              category: job.category,
-              status: 'saved',
-              note: '',
-              updatedAt: new Date().toLocaleDateString('uk-UA'),
-            };
-          }
-
           return {
             savedJobIds: nextSavedIds,
-            applications: nextApplications,
           };
         }),
 
       upsertApplication: (input) =>
-        set((state) => {
-          const nextSavedIds = state.savedJobIds.includes(input.jobId)
-            ? state.savedJobIds
-            : [...state.savedJobIds, input.jobId];
-
-          return {
-            savedJobIds: nextSavedIds,
-            applications: {
-              ...state.applications,
-              [input.jobId]: {
-                jobId: input.jobId,
-                jobTitle: input.jobTitle,
-                companyName: input.companyName,
-                category: input.category,
-                status: input.status,
-                note: input.note,
-                updatedAt: new Date().toLocaleDateString('uk-UA'),
-              },
+        set((state) => ({
+          applications: {
+            ...state.applications,
+            [input.jobId]: {
+              jobId: input.jobId,
+              jobTitle: input.jobTitle,
+              companyName: input.companyName,
+              category: input.category,
+              status: input.status,
+              note: input.note,
+              updatedAt: new Date().toLocaleDateString('uk-UA'),
             },
-          };
-        }),
+          },
+        })),
 
       updateApplicationStatus: (jobId, status) =>
         set((state) => {
@@ -101,7 +80,6 @@ export const useJobBoardStore = create<JobBoardState>()(
           delete nextApplications[jobId];
 
           return {
-            savedJobIds: state.savedJobIds.filter((id) => id !== jobId),
             applications: nextApplications,
           };
         }),
