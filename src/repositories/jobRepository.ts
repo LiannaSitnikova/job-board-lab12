@@ -106,4 +106,28 @@ export const jobRepository = {
       }))
       .sort((a, b) => b.jobsCount - a.jobsCount);
   },
+
+  async getRelatedJobs(
+    category: string,
+    excludeJobId: number,
+    limit = 3,
+    signal?: AbortSignal
+  ): Promise<Job[]> {
+    const query = new URLSearchParams();
+    if (category && category !== 'all') {
+      query.set('category', category);
+    }
+    const qs = query.toString();
+    const endpoint = qs ? `/remote-jobs?${qs}` : '/remote-jobs';
+
+    const data = await httpClient<RemotiveJobsResponse>(endpoint, {
+      method: 'GET',
+      signal,
+    });
+
+    return (data.jobs || [])
+      .filter((item) => item.id !== excludeJobId)
+      .slice(0, limit)
+      .map(toJob);
+  },
 };
