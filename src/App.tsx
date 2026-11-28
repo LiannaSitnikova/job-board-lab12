@@ -1,15 +1,23 @@
-import { useState } from 'react';
-import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { useJobBoardStore } from './store/useJobBoardStore';
-import { JobsPage } from './pages/JobsPage';
-import { JobDetailsPage } from './pages/JobDetailsPage';
-import { ApplicationsPage } from './pages/ApplicationsPage';
+import { lazy, Suspense, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
 import { ToastContainer, type ToastItemData } from './components/ToastContainer';
+
+const JobsPage = lazy(() =>
+  import('./pages/JobsPage').then((m) => ({ default: m.JobsPage }))
+);
+const JobDetailsPage = lazy(() =>
+  import('./pages/JobDetailsPage').then((m) => ({ default: m.JobDetailsPage }))
+);
+const ApplicationsPage = lazy(() =>
+  import('./pages/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 export function App() {
   const [toasts, setToasts] = useState<ToastItemData[]>([]);
-  const savedJobIds = useJobBoardStore((state) => state.savedJobIds);
-  const applications = useJobBoardStore((state) => state.applications);
 
   const pushToast = (text: string, type: ToastItemData['type'] = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -22,47 +30,14 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-gray-100 text-gray-900 flex flex-col">
-        <header className="bg-white border-b border-gray-200 shadow-xs">
-          <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
-            <NavLink
-              to="/jobs"
-              className="text-xl font-bold text-gray-800 hover:text-blue-600"
-            >
-              Job Board
-            </NavLink>
-
-            <nav className="flex items-center gap-2 text-sm">
-              <NavLink
-                to="/jobs"
-                className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-md font-medium transition-colors ${
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`
-                }
-              >
-                Вакансії
-              </NavLink>
-
-              <NavLink
-                to="/applications"
-                className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-md font-medium transition-colors ${
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
-                  }`
-                }
-              >
-                Збережені ({savedJobIds.length}) та подачі ({Object.keys(applications).length})
-              </NavLink>
-            </nav>
-          </div>
-        </header>
-
-        <main className="flex-1 max-w-4xl w-full mx-auto py-8 px-4">
+      <Layout>
+        <Suspense
+          fallback={
+            <div className="bg-white rounded-xl shadow-md p-8 text-center text-sm text-gray-500">
+              Завантаження сторінки...
+            </div>
+          }
+        >
           <Routes>
             <Route path="/" element={<Navigate to="/jobs" replace />} />
             <Route path="/jobs" element={<JobsPage onNotify={pushToast} />} />
@@ -74,11 +49,12 @@ export function App() {
               path="/applications"
               element={<ApplicationsPage onNotify={pushToast} />}
             />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </main>
+        </Suspense>
+      </Layout>
 
-        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
-      </div>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </BrowserRouter>
   );
 }
