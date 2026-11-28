@@ -9,6 +9,7 @@ interface JobFiltersProps {
   onSearchChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
   onSortChange: (value: JobSortBy) => void;
+  onReset: () => void;
   onRefresh: () => void;
 }
 
@@ -21,8 +22,12 @@ export const JobFilters = ({
   onSearchChange,
   onCategoryChange,
   onSortChange,
+  onReset,
   onRefresh,
 }: JobFiltersProps) => {
+  const hasActiveFilters =
+    search.trim().length > 0 || category !== 'all' || sortBy !== 'newest';
+
   return (
     <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-5 space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -30,7 +35,7 @@ export const JobFilters = ({
           type="text"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Пошук за назвою або ключовим словом..."
+          placeholder="Пошук за назвою або компанією..."
           aria-label="Пошук вакансій"
           className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
@@ -61,16 +66,29 @@ export const JobFilters = ({
         </select>
       </div>
 
-      <div className="flex justify-between items-center text-xs text-gray-500">
+      <div className="flex flex-wrap justify-between items-center gap-2 text-xs text-gray-500">
         <span>{isFetching ? 'Оновлення списку...' : 'Дані актуальні'}</span>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isFetching}
-          className="px-3 py-1.5 text-xs font-medium bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
-        >
-          {isFetching ? 'Оновлення...' : 'Оновити'}
-        </button>
+
+        <div className="flex items-center gap-2">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="px-3 py-1.5 text-xs font-medium bg-white border border-gray-300 text-gray-600 rounded-md hover:bg-gray-100 cursor-pointer"
+            >
+              Скинути фільтри
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isFetching}
+            className="px-3 py-1.5 text-xs font-medium bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
+          >
+            {isFetching ? 'Оновлення...' : 'Оновити'}
+          </button>
+        </div>
       </div>
     </div>
   );

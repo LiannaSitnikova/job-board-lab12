@@ -9,21 +9,56 @@ import { Pagination } from './components/Pagination';
 import { ToastContainer, type ToastItemData } from './components/ToastContainer';
 import type { Job, JobSortBy } from './types/job';
 
+function parseUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const search = params.get('search') ?? '';
+  const category = params.get('category') ?? 'all';
+  const rawSort = params.get('sort');
+  const sortBy: JobSortBy =
+    rawSort === 'title-asc' || rawSort === 'company-asc' ? rawSort : 'newest';
+  const rawPage = Number(params.get('page'));
+  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+
+  return { search, category, sortBy, page };
+}
+
 export function App() {
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [category, setCategory] = useState('all');
-  const [sortBy, setSortBy] = useState<JobSortBy>('newest');
-  const [page, setPage] = useState(1);
+  const initialParams = parseUrlParams();
+  const [search, setSearch] = useState(initialParams.search);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialParams.search);
+  const [category, setCategory] = useState(initialParams.category);
+  const [sortBy, setSortBy] = useState<JobSortBy>(initialParams.sortBy);
+  const [page, setPage] = useState(initialParams.page);
   const [toasts, setToasts] = useState<ToastItemData[]>([]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
-      setPage(1);
     }, 250);
     return () => clearTimeout(timer);
   }, [search]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) {
+      params.set('search', debouncedSearch.trim());
+    }
+    if (category && category !== 'all') {
+      params.set('category', category);
+    }
+    if (sortBy !== 'newest') {
+      params.set('sort', sortBy);
+    }
+    if (page > 1) {
+      params.set('page', String(page));
+    }
+
+    const query = params.toString();
+    const nextUrl = query
+      ? `${window.location.pathname}?${query}`
+      : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
+  }, [debouncedSearch, category, sortBy, page]);
 
   const savedJobIds = useJobBoardStore((state) => state.savedJobIds);
   const applications = useJobBoardStore((state) => state.applications);
@@ -54,6 +89,14 @@ export function App() {
       exists ? 'Видалено зі збережених' : 'Вакансію збережено',
       'info'
     );
+  };
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setCategory('all');
+    setSortBy('newest');
+    setPage(1);
   };
 
   const jobs = data?.items ?? [];
@@ -95,6 +138,7 @@ export function App() {
             isFetching={isFetching}
             onSearchChange={(val) => {
               setSearch(val);
+              setPage(1);
             }}
             onCategoryChange={(val) => {
               setCategory(val);
@@ -104,6 +148,7 @@ export function App() {
               setSortBy(val);
               setPage(1);
             }}
+            onReset={handleResetFilters}
             onRefresh={() => {
               void refetch();
               pushToast('Список вакансій оновлено', 'info');
