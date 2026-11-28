@@ -25,7 +25,7 @@ export function App() {
         <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-800">Job Board</h1>
-            <p className="text-xs text-gray-500">Пошук вакансій та трекер подач</p>
+            <p className="text-xs text-gray-500">Вакансії та трекер подач</p>
           </div>
 
           <div className="flex items-center gap-3 text-sm">
@@ -42,7 +42,7 @@ export function App() {
       <main className="flex-1 max-w-4xl w-full mx-auto py-8 px-4">
         <div className="bg-white rounded-xl shadow-md p-6">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">Каталог вакансій</h2>
+            <h2 className="text-2xl font-bold text-gray-800">Вакансії</h2>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -60,7 +60,7 @@ export function App() {
               </button>
               <button
                 type="button"
-                onClick={() => pushToast('Перевірка сповіщення працює', 'success')}
+                onClick={() => pushToast('Сповіщення перевірено', 'success')}
                 className="px-3 py-1.5 text-xs font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700 cursor-pointer"
               >
                 Toast
@@ -78,15 +78,15 @@ export function App() {
 
           <AsyncStateView
             isLoading={false}
-            error={previewMode === 'error' ? 'Тестова помилка завантаження' : null}
+            error={previewMode === 'error' ? 'Помилка завантаження даних' : null}
             isEmpty={false}
             onRetry={() => {
               setPreviewMode('ready');
-              pushToast('Повторний запит виконано', 'info');
+              pushToast('Повторено', 'info');
             }}
           >
-            <p className="text-sm text-gray-500">
-            </p>
+            <div className="text-sm text-gray-600">
+            </div>
           </AsyncStateView>
         </div>
       </main>
