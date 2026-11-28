@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Job } from '../types/job';
 import { formatJobDate } from '../utils/jobHelpers';
 
@@ -27,9 +28,12 @@ export const JobCard = ({ job, isSaved, onToggleSave }: JobCardProps) => {
 
         <div className="space-y-2 min-w-0">
           <div>
-            <h3 className="font-semibold text-base text-gray-900 leading-snug">
+            <Link
+              to={`/jobs/${job.id}`}
+              className="font-semibold text-base text-gray-900 hover:text-blue-600 leading-snug block"
+            >
               {job.title}
-            </h3>
+            </Link>
             <p className="text-sm text-gray-600 mt-0.5">
               {job.companyName} • {job.location}
             </p>
@@ -51,17 +55,26 @@ export const JobCard = ({ job, isSaved, onToggleSave }: JobCardProps) => {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => onToggleSave(job)}
-        className={`px-4 py-2 text-xs font-semibold rounded-lg shrink-0 transition-colors cursor-pointer self-start sm:self-center ${
-          isSaved
-            ? 'bg-blue-600 text-white hover:bg-blue-700'
-            : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-        }`}
-      >
-        {isSaved ? 'Збережено' : 'Зберегти'}
-      </button>
+      <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+        <Link
+          to={`/jobs/${job.id}`}
+          className="px-3.5 py-2 text-xs font-medium rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors"
+        >
+          Детальніше
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => onToggleSave(job)}
+          className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            isSaved
+              ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
+              : 'bg-blue-600 text-white hover:bg-blue-700'
+          }`}
+        >
+          {isSaved ? 'Видалити зі збереженого' : 'Зберегти'}
+        </button>
+      </div>
     </article>
   );
 };

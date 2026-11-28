@@ -31,5 +31,5 @@ export function getStatusLabel(status: ApplicationStatus): string {
   if (status === 'interview') return 'Співбесіда';
   if (status === 'offer') return 'Оффер';
   if (status === 'rejected') return 'Відмова';
-  return 'Збережено';
+  return 'Чернетка';
 }
