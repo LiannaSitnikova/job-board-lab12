@@ -1,5 +1,6 @@
 import { httpClient } from '../api/httpClient';
 import type { ApiRemotiveJob, Job, JobCategoryItem, JobSortBy, PaginatedJobsResult, RemotiveJobsResponse} from '../types/job';
+import { sortJobsList } from '../utils/jobHelpers';
 
 function cleanHtml(html: string): string {
   if (html && html.trim().length > 0) {
@@ -23,19 +24,6 @@ function toJob(dto: ApiRemotiveJob): Job {
     applyUrl: dto.url,
     tags: Array.isArray(dto.tags) ? dto.tags.slice(0, 6) : [],
   };
-}
-
-function sortJobs(jobs: Job[], sortBy: JobSortBy): Job[] {
-  const list = [...jobs];
-  if (sortBy === 'title-asc') {
-    return list.sort((a, b) => a.title.localeCompare(b.title));
-  }
-  if (sortBy === 'company-asc') {
-    return list.sort((a, b) => a.companyName.localeCompare(b.companyName));
-  }
-  return list.sort(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-  );
 }
 
 export interface GetJobsParams {
@@ -72,7 +60,7 @@ export const jobRepository = {
     });
 
     const normalized = (data.jobs || []).map(toJob);
-    const sorted = sortJobs(normalized, sortBy);
+    const sorted = sortJobsList(normalized, sortBy);
 
     const total = sorted.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
