@@ -4,7 +4,7 @@
 
 ## Живе посилання (Deploy)
 
-- **Production URL:**
+- **Production URL:** https://job-board-lab12.vercel.app
 
 ## Предметна область
 
