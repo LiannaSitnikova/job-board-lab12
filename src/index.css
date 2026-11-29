@@ -1,2 +1,109 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%234b5563' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-right: 2.25rem;
+}
+
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23cbd5e1' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+}
+
+.job-description p {
+  margin-bottom: 0.9rem;
+  line-height: 1.65;
+}
+
+.job-description h1,
+.job-description h2,
+.job-description h3,
+.job-description h4 {
+  color: #111827;
+  font-weight: 700;
+  margin-top: 1.35rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.dark .job-description h1,
+.dark .job-description h2,
+.dark .job-description h3,
+.dark .job-description h4 {
+  color: #f8fafc !important;
+  border-bottom-color: #334155;
+}
+
+.job-description h2,
+.job-description h3 {
+  font-size: 1rem;
+}
+
+.job-description ul,
+.job-description ol {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.job-description ol {
+  list-style-type: decimal;
+}
+
+.job-description li {
+  line-height: 1.55;
+}
+
+.job-description strong,
+.job-description b {
+  color: #111827;
+  font-weight: 600;
+}
+
+.dark .job-description strong,
+.dark .job-description b {
+  color: #f8fafc !important;
+}
+
+.job-description a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.dark .job-description,
+.dark .job-description * {
+  color: #cbd5e1 !important;
+  background-color: transparent !important;
+  background: transparent !important;
+}
+
+.dark .job-description h1,
+.dark .job-description h2,
+.dark .job-description h3,
+.dark .job-description h4,
+.dark .job-description strong,
+.dark .job-description b {
+  color: #f8fafc !important;
+}
+
+.dark .job-description a {
+  color: #60a5fa !important;
+}
