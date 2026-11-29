@@ -24,10 +24,12 @@ export const AsyncStateView = ({
       <div
         role="status"
         aria-live="polite"
-        className="text-center py-12 bg-gray-50 border border-gray-200 rounded-lg"
+        className="text-center py-12 bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl"
       >
         <div className="inline-block w-7 h-7 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-2" />
-        <p className="text-gray-600 font-medium text-sm">{loadingText}</p>
+        <p className="text-gray-600 dark:text-slate-300 font-medium text-sm">
+          {loadingText}
+        </p>
       </div>
     );
   }
@@ -36,9 +38,9 @@ export const AsyncStateView = ({
     return (
       <div
         role="alert"
-        className="text-center py-8 px-4 bg-red-50 border border-red-200 rounded-lg"
+        className="text-center py-8 px-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/70 rounded-xl"
       >
-        <p className="text-red-700 font-medium text-sm mb-3">
+        <p className="text-red-700 dark:text-red-300 font-medium text-sm mb-3">
           Помилка: {error}
         </p>
         {onRetry && (
@@ -56,8 +58,10 @@ export const AsyncStateView = ({
 
   if (isEmpty) {
     return (
-      <div className="text-center py-8 bg-gray-50 border border-dashed border-gray-300 rounded-lg">
-        <p className="text-gray-500 font-medium text-sm">{emptyText}</p>
+      <div className="text-center py-8 bg-gray-50 dark:bg-slate-900 border border-dashed border-gray-300 dark:border-slate-700 rounded-xl px-4">
+        <p className="text-gray-500 dark:text-slate-400 font-medium text-sm">
+          {emptyText}
+        </p>
       </div>
     );
   }

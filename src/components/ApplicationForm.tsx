@@ -58,14 +58,14 @@ export const ApplicationForm = ({
       note: '',
     });
   };
-  
+
   return (
     <form
       onSubmit={handleSubmit(onFormSubmit)}
       noValidate
-      className="bg-gray-50 border border-gray-200 rounded-xl p-5 space-y-4"
+      className="bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4 transition-colors"
     >
-      <h3 className="text-lg font-semibold text-gray-900">
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
         {existingRecord
           ? 'Оновити статус подачі'
           : 'Відгукнутися та зафіксувати подачу'}
@@ -75,7 +75,7 @@ export const ApplicationForm = ({
         <div>
           <label
             htmlFor="applicant-name"
-            className="block text-xs font-medium text-gray-700 mb-1"
+            className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
           >
             Ваше ім&apos;я та прізвище
           </label>
@@ -84,17 +84,19 @@ export const ApplicationForm = ({
             type="text"
             {...register('fullName')}
             placeholder="Олена Коваленко"
-            className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {errors.fullName && (
-            <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+              {errors.fullName.message}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="applicant-email"
-            className="block text-xs font-medium text-gray-700 mb-1"
+            className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
           >
             Email для зв&apos;язку
           </label>
@@ -103,10 +105,12 @@ export const ApplicationForm = ({
             type="email"
             {...register('email')}
             placeholder="olena@example.com"
-            className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {errors.email && (
-            <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+              {errors.email.message}
+            </p>
           )}
         </div>
       </div>
@@ -114,14 +118,14 @@ export const ApplicationForm = ({
       <div>
         <label
           htmlFor="application-status"
-          className="block text-xs font-medium text-gray-700 mb-1"
+          className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
         >
           Статус подачі
         </label>
         <select
           id="application-status"
           {...register('status')}
-          className="w-full sm:w-64 px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full sm:w-64 px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="applied">Подано</option>
           <option value="interview">Співбесіда</option>
@@ -129,14 +133,16 @@ export const ApplicationForm = ({
           <option value="rejected">Відмова</option>
         </select>
         {errors.status && (
-          <p className="text-xs text-red-600 mt-1">{errors.status.message}</p>
+          <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+            {errors.status.message}
+          </p>
         )}
       </div>
 
       <div>
         <label
           htmlFor="application-note"
-          className="block text-xs font-medium text-gray-700 mb-1"
+          className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
         >
           Коментар або супровідна нотатка
         </label>
@@ -145,10 +151,12 @@ export const ApplicationForm = ({
           rows={3}
           {...register('note')}
           placeholder="Контакт рекрутера, посилання на резюме або дата співбесіди..."
-          className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {errors.note && (
-          <p className="text-xs text-red-600 mt-1">{errors.note.message}</p>
+          <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+            {errors.note.message}
+          </p>
         )}
       </div>
 
@@ -165,7 +173,7 @@ export const ApplicationForm = ({
           href={job.applyUrl}
           target="_blank"
           rel="noreferrer"
-          className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100"
+          className="px-4 py-2 text-sm font-medium bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-slate-200 rounded-md hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
         >
           Відкрити оригінал на Remotive
         </a>

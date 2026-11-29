@@ -44,9 +44,9 @@ export const CustomApplicationForm = ({
     <form
       onSubmit={handleSubmit(onFormSubmit)}
       noValidate
-      className="bg-gray-50 border border-gray-200 rounded-xl p-5 space-y-4"
+      className="bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700 rounded-xl p-5 space-y-4 transition-colors"
     >
-      <h3 className="text-base font-semibold text-gray-900">
+      <h3 className="text-base font-semibold text-gray-900 dark:text-white">
         Додати власну подачу вручну
       </h3>
 
@@ -54,7 +54,7 @@ export const CustomApplicationForm = ({
         <div>
           <label
             htmlFor="custom-job-title"
-            className="block text-xs font-medium text-gray-700 mb-1"
+            className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
           >
             Назва позиції
           </label>
@@ -63,17 +63,19 @@ export const CustomApplicationForm = ({
             type="text"
             {...register('jobTitle')}
             placeholder="Frontend React Developer"
-            className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {errors.jobTitle && (
-            <p className="text-xs text-red-600 mt-1">{errors.jobTitle.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+              {errors.jobTitle.message}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="custom-company-name"
-            className="block text-xs font-medium text-gray-700 mb-1"
+            className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
           >
             Компанія
           </label>
@@ -82,10 +84,10 @@ export const CustomApplicationForm = ({
             type="text"
             {...register('companyName')}
             placeholder="Monobank / MacPaw"
-            className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {errors.companyName && (
-            <p className="text-xs text-red-600 mt-1">
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
               {errors.companyName.message}
             </p>
           )}
@@ -96,7 +98,7 @@ export const CustomApplicationForm = ({
         <div>
           <label
             htmlFor="custom-category"
-            className="block text-xs font-medium text-gray-700 mb-1"
+            className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
           >
             Категорія або напрям
           </label>
@@ -105,24 +107,26 @@ export const CustomApplicationForm = ({
             type="text"
             {...register('category')}
             placeholder="Software Development"
-            className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {errors.category && (
-            <p className="text-xs text-red-600 mt-1">{errors.category.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+              {errors.category.message}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="custom-status"
-            className="block text-xs font-medium text-gray-700 mb-1"
+            className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
           >
             Поточний статус
           </label>
           <select
             id="custom-status"
             {...register('status')}
-            className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="applied">Подано</option>
             <option value="interview">Співбесіда</option>
@@ -130,7 +134,9 @@ export const CustomApplicationForm = ({
             <option value="rejected">Відмова</option>
           </select>
           {errors.status && (
-            <p className="text-xs text-red-600 mt-1">{errors.status.message}</p>
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+              {errors.status.message}
+            </p>
           )}
         </div>
       </div>
@@ -138,7 +144,7 @@ export const CustomApplicationForm = ({
       <div>
         <label
           htmlFor="custom-note"
-          className="block text-xs font-medium text-gray-700 mb-1"
+          className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1"
         >
           Нотатка
         </label>
@@ -147,10 +153,12 @@ export const CustomApplicationForm = ({
           rows={2}
           {...register('note')}
           placeholder="Посилання на вакансію або коментар..."
-          className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {errors.note && (
-          <p className="text-xs text-red-600 mt-1">{errors.note.message}</p>
+          <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+            {errors.note.message}
+          </p>
         )}
       </div>
 

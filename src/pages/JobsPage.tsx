@@ -146,7 +146,7 @@ export const JobsPage = ({ onNotify }: JobsPageProps) => {
         </div>
 
         <div className="lg:col-span-8 xl:col-span-9 space-y-5">
-          <section className="bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-2xl p-6 shadow-xs space-y-4">
+          <section className="bg-gradient-to-r from-blue-600 to-blue-500 dark:from-blue-700 dark:to-indigo-800 text-white rounded-2xl p-6 shadow-xs space-y-4">
             <div className="space-y-1">
               <h1 className="text-2xl font-bold">
                 Знайдіть роботу своєї мрії тут!
@@ -162,7 +162,7 @@ export const JobsPage = ({ onNotify }: JobsPageProps) => {
                 setSearch(searchInput);
                 setPage(1);
               }}
-              className="bg-white rounded-xl p-1.5 flex items-center gap-2 shadow-xs"
+              className="bg-white dark:bg-slate-900 rounded-xl p-1.5 flex items-center gap-2 shadow-xs"
             >
               <input
                 type="text"
@@ -173,7 +173,7 @@ export const JobsPage = ({ onNotify }: JobsPageProps) => {
                 }}
                 placeholder="Пошук вакансії, компанії або технології..."
                 aria-label="Пошук вакансії"
-                className="flex-1 px-3 py-2 text-sm text-gray-900 bg-transparent focus:outline-none"
+                className="flex-1 px-3 py-2 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 bg-transparent focus:outline-none"
               />
               <button
                 type="submit"
@@ -185,13 +185,18 @@ export const JobsPage = ({ onNotify }: JobsPageProps) => {
           </section>
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-slate-300">
               Знайдено вакансій:{' '}
-              <span className="font-bold text-gray-900">{data?.total ?? 0}</span>
+              <span className="font-bold text-gray-900 dark:text-white">
+                {data?.total ?? 0}
+              </span>
             </p>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="jobs-sort" className="text-xs text-gray-500">
+              <label
+                htmlFor="jobs-sort"
+                className="text-xs text-gray-500 dark:text-slate-400"
+              >
                 Сортування:
               </label>
               <select
@@ -201,7 +206,7 @@ export const JobsPage = ({ onNotify }: JobsPageProps) => {
                   setSortBy(e.target.value as JobSortBy);
                   setPage(1);
                 }}
-                className="pl-3 pr-8 py-1.5 text-xs font-medium bg-white border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="pl-3 pr-8 py-1.5 text-xs font-medium bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="newest">Спочатку новіші</option>
                 <option value="title-asc">Назва (A–Z)</option>

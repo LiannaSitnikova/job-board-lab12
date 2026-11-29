@@ -36,24 +36,24 @@ export const ConfirmModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-6 shadow-xl space-y-4"
+        className="w-full max-w-md bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-2xl p-6 shadow-xl space-y-4 transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-1.5">
           <h2
             id="confirm-modal-title"
-            className="text-lg font-bold text-gray-900"
+            className="text-lg font-bold text-gray-900 dark:text-white"
           >
             {title}
           </h2>
-          <p className="text-sm text-gray-600 leading-relaxed">
+          <p className="text-sm text-gray-600 dark:text-slate-300 leading-relaxed">
             {description}
           </p>
         </div>
@@ -62,7 +62,7 @@ export const ConfirmModal = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-xs font-semibold bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
             {cancelText}
           </button>

@@ -26,7 +26,7 @@ export const AppRouter = ({ onNotify }: AppRouterProps) => {
   return (
     <Suspense
       fallback={
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center text-sm text-gray-500">
+        <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-gray-500 dark:text-slate-400">
           Завантаження сторінки...
         </div>
       }

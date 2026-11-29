@@ -31,15 +31,15 @@ export const SavedJobsPage = ({ onNotify }: SavedJobsPageProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs flex flex-wrap justify-between items-center gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-wrap justify-between items-center gap-4 transition-colors">
         <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md mb-2">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md mb-2">
             Обране
           </span>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Збережені вакансії ({savedJobs.length})
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
             Позиції, які ви відклали для детального перегляду або майбутнього відгуку.
           </p>
         </div>
@@ -62,7 +62,7 @@ export const SavedJobsPage = ({ onNotify }: SavedJobsPageProps) => {
           void refetch();
         }}
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           {savedJobs.map((job) => (
             <JobCard
               key={job.id}
