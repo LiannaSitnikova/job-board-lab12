@@ -16,6 +16,43 @@ function cleanHtml(html: string): string {
   return '<p>Опис вакансії відсутній.</p>';
 }
 
+function parseSalaryRangeInK(salaryStr: string): { min: number | null; max: number | null } {
+  if (!salaryStr || salaryStr === 'Не вказано') {
+    return { min: null, max: null };
+  }
+  const normalized = salaryStr.toLowerCase().replace(/,/g, '');
+  const matches = Array.from(normalized.matchAll(/(\d+(?:\.\d+)?)\s*(k)?/g));
+  const values: number[] = [];
+
+  for (const match of matches) {
+    const rawNum = Number(match[1]);
+    if (Number.isNaN(rawNum) || rawNum <= 0) continue;
+    const hasK = Boolean(match[2]);
+    let inThousands: number;
+
+    if (hasK) {
+      inThousands = rawNum;
+    } else if (rawNum >= 1000) {
+      inThousands = rawNum / 1000;
+    } else if (rawNum < 250 && normalized.includes('hour')) {
+      inThousands = (rawNum * 160 * 12) / 1000;
+    } else {
+      inThousands = rawNum;
+    }
+
+    values.push(inThousands);
+  }
+
+  if (values.length === 0) {
+    return { min: null, max: null };
+  }
+
+  return {
+    min: Math.min(...values),
+    max: Math.max(...values),
+  };
+}
+
 function toJob(dto: ApiRemotiveJob): Job {
   return {
     id: dto.id,
@@ -23,7 +60,7 @@ function toJob(dto: ApiRemotiveJob): Job {
     companyName: dto.company_name.trim() || 'Невідома компанія',
     companyLogo: dto.company_logo || null,
     category: dto.category.trim() || 'General',
-    jobType: dto.job_type?.trim() || 'Full-time',
+    jobType: dto.job_type?.trim() || 'full_time',
     location: dto.candidate_required_location?.trim() || 'Remote',
     salary: dto.salary?.trim() || 'Не вказано',
     publishedAt: dto.publication_date,
@@ -36,6 +73,9 @@ function toJob(dto: ApiRemotiveJob): Job {
 export interface GetJobsParams {
   search?: string;
   category?: string;
+  jobTypes?: string[];
+  minSalary?: number | null;
+  maxSalary?: number | null;
   sortBy?: JobSortBy;
   page?: number;
   pageSize?: number;
@@ -46,6 +86,9 @@ export const jobRepository = {
   async getJobs(params: GetJobsParams = {}): Promise<PaginatedJobsResult> {
     const search = (params.search ?? '').trim().toLowerCase();
     const category = params.category ?? 'all';
+    const jobTypes = params.jobTypes ?? [];
+    const minSalary = params.minSalary ?? null;
+    const maxSalary = params.maxSalary ?? null;
     const sortBy = params.sortBy ?? 'newest';
     const page = params.page ?? 1;
     const pageSize = params.pageSize ?? 6;
@@ -62,14 +105,36 @@ export const jobRepository = {
         category === 'all' ||
         job.category.toLowerCase() === category.toLowerCase();
 
+      const matchesType =
+        jobTypes.length === 0 ||
+        jobTypes.some((t) => job.jobType.toLowerCase() === t.toLowerCase());
+
       const matchesSearch =
         !search ||
         job.title.toLowerCase().includes(search) ||
         job.companyName.toLowerCase().includes(search) ||
         job.category.toLowerCase().includes(search) ||
+        job.location.toLowerCase().includes(search) ||
         job.tags.some((tag) => tag.toLowerCase().includes(search));
 
-      return matchesCategory && matchesSearch;
+      let matchesSalary = true;
+      if (minSalary !== null || maxSalary !== null) {
+        const range = parseSalaryRangeInK(job.salary);
+        if (range.min === null && range.max === null) {
+          matchesSalary = false;
+        } else {
+          const jobMin = range.min ?? range.max ?? 0;
+          const jobMax = range.max ?? range.min ?? 0;
+          if (minSalary !== null && jobMax < minSalary) {
+            matchesSalary = false;
+          }
+          if (maxSalary !== null && jobMin > maxSalary) {
+            matchesSalary = false;
+          }
+        }
+      }
+
+      return matchesCategory && matchesType && matchesSearch && matchesSalary;
     });
 
     const sorted = sortJobsList(filtered, sortBy);

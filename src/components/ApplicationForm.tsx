@@ -51,8 +51,14 @@ export const ApplicationForm = ({
   const onFormSubmit = async (values: JobApplicationFormValues) => {
     await new Promise((resolve) => setTimeout(resolve, 350));
     await onSubmitRecord(values);
+    reset({
+      fullName: '',
+      email: '',
+      status: values.status,
+      note: '',
+    });
   };
-
+  
   return (
     <form
       onSubmit={handleSubmit(onFormSubmit)}
@@ -161,7 +167,7 @@ export const ApplicationForm = ({
           rel="noreferrer"
           className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100"
         >
-          Відкрити оригінал на Remotive ↗
+          Відкрити оригінал на Remotive
         </a>
       </div>
     </form>

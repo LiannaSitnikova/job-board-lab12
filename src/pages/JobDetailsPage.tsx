@@ -1,14 +1,22 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useJobDetails, useRelatedJobs } from '../hooks/useJobs';
 import { useJobBoardStore } from '../store/useJobBoardStore';
 import { AsyncStateView } from '../components/AsyncStateView';
 import { StatusBadge } from '../components/StatusBadge';
 import { ApplicationForm } from '../components/ApplicationForm';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { formatJobDate } from '../utils/jobHelpers';
 import type { JobApplicationFormValues } from '../schemas/applicationSchema';
 
 interface JobDetailsPageProps {
   onNotify: (text: string, type?: 'success' | 'info' | 'error') => void;
+}
+
+function formatJobTypeLabel(jobType: string): string {
+  return jobType
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 export const JobDetailsPage = ({ onNotify }: JobDetailsPageProps) => {
@@ -24,13 +32,15 @@ export const JobDetailsPage = ({ onNotify }: JobDetailsPageProps) => {
   const toggleSavedJob = useJobBoardStore((state) => state.toggleSavedJob);
   const upsertApplication = useJobBoardStore((state) => state.upsertApplication);
 
+  const [confirmRemoveSaved, setConfirmRemoveSaved] = useState(false);
+
   if (!validId) {
     return (
-      <div className="bg-white rounded-xl shadow-md p-6 text-center space-y-3">
+      <div className="bg-white border border-gray-200 rounded-2xl p-6 text-center space-y-3">
         <p className="text-red-600 font-medium">Некоректний ідентифікатор вакансії.</p>
         <Link
           to="/jobs"
-          className="inline-block px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          className="inline-block px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           Повернутися до каталогу
         </Link>
@@ -40,6 +50,7 @@ export const JobDetailsPage = ({ onNotify }: JobDetailsPageProps) => {
 
   const isSaved = job ? savedJobIds.includes(job.id) : false;
   const existingRecord = job ? applications[job.id] : undefined;
+  const initial = job?.companyName.charAt(0).toUpperCase() || 'J';
 
   const handleSaveApplication = (values: JobApplicationFormValues) => {
     if (!job) return;
@@ -57,63 +68,68 @@ export const JobDetailsPage = ({ onNotify }: JobDetailsPageProps) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
         <Link
           to="/jobs"
-          className="text-sm font-medium text-blue-600 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-blue-600 bg-white border border-gray-200 px-3.5 py-1.5 rounded-lg"
         >
-          ← Назад до списку вакансій
+          ← Назад до каталогу вакансій
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md p-6">
-        <AsyncStateView
-          isLoading={isLoading}
-          error={error ? error.message : null}
-          isEmpty={!isLoading && !error && !job}
-          loadingText="Завантаження деталей вакансії..."
-          emptyText="Вакансію не знайдено або вона вже закрита."
-          onRetry={() => {
-            void refetch();
-          }}
-        >
-          {job && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 pb-5 border-b border-gray-200">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="bg-blue-50 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-md">
-                      {job.category}
-                    </span>
-                    <span className="bg-gray-100 text-gray-700 text-xs px-2.5 py-1 rounded-md">
-                      {job.jobType}
-                    </span>
-                    {existingRecord && <StatusBadge status={existingRecord.status} />}
-                  </div>
-
-                  <h2 className="text-2xl font-bold text-gray-900">{job.title}</h2>
-                  <p className="text-sm text-gray-600">
-                    <span className="font-medium text-gray-800">{job.companyName}</span> •{' '}
-                    {job.location} • Опубліковано {formatJobDate(job.publishedAt)}
-                  </p>
-                  {job.salary !== 'Не вказано' && (
-                    <p className="text-sm font-semibold text-emerald-700">
-                      Зарплата: {job.salary}
-                    </p>
+      <AsyncStateView
+        isLoading={isLoading}
+        error={error ? error.message : null}
+        isEmpty={!isLoading && !error && !job}
+        loadingText="Завантаження деталей вакансії..."
+        emptyText="Вакансію не знайдено або вона вже закрита."
+        onRetry={() => {
+          void refetch();
+        }}
+      >
+        {job && (
+          <div className="space-y-6">
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {job.companyLogo ? (
+                    <img
+                      src={job.companyLogo}
+                      alt={job.companyName}
+                      className="w-12 h-12 rounded-xl object-contain border border-gray-200 bg-gray-50 p-1.5 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 font-bold text-lg flex items-center justify-center shrink-0">
+                      {initial}
+                    </div>
                   )}
+
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="font-bold text-xl text-gray-900">
+                        {job.title}
+                      </h1>
+                      <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-md">
+                        {job.category}
+                      </span>
+                      {existingRecord && <StatusBadge status={existingRecord.status} />}
+                    </div>
+                    <p className="text-sm text-gray-500 mt-0.5">{job.companyName}</p>
+                  </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => {
+                    if (isSaved) {
+                      setConfirmRemoveSaved(true);
+                      return;
+                    }
                     toggleSavedJob(job);
-                    onNotify(
-                      isSaved ? 'Видалено зі збереженого' : 'Вакансію збережено',
-                      'info'
-                    );
+                    onNotify('Вакансію збережено', 'info');
                   }}
-                  className={`px-4 py-2 text-xs font-semibold rounded-lg shrink-0 transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg shrink-0 transition-colors cursor-pointer ${
                     isSaved
                       ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'
                       : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -123,49 +139,100 @@ export const JobDetailsPage = ({ onNotify }: JobDetailsPageProps) => {
                 </button>
               </div>
 
-              <ApplicationForm
-                job={job}
-                existingRecord={existingRecord}
-                onSubmitRecord={handleSaveApplication}
-              />
+              <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-gray-700">
+                    <span className="w-2 h-2 rounded-full bg-blue-500" />
+                    {formatJobTypeLabel(job.jobType)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-gray-400" />
+                    {job.location}
+                  </span>
+                  <span>Опубліковано {formatJobDate(job.publishedAt)}</span>
+                </div>
 
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                  Опис вакансії
-                </h3>
+                <div className="text-sm">
+                  {job.salary !== 'Не вказано' ? (
+                    <span className="font-bold text-gray-900">{job.salary}</span>
+                  ) : (
+                    <span className="text-xs text-gray-400">Зарплата не вказана</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-7 bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
+                <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-gray-200">
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Опис позиції та вимоги
+                  </h2>
+                  <span className="text-xs font-medium text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">
+                    {job.category}
+                  </span>
+                </div>
+
                 <div
-                  className="prose prose-sm max-w-none text-gray-700 space-y-3 overflow-x-auto"
+                  className="job-description text-sm text-gray-700 overflow-x-auto"
                   dangerouslySetInnerHTML={{ __html: job.descriptionHtml }}
                 />
               </div>
 
-              {relatedQuery.data && relatedQuery.data.length > 0 && (
-                <div className="pt-5 border-t border-gray-200">
-                  <h3 className="text-base font-semibold text-gray-900 mb-3">
-                    Схожі вакансії у категорії «{job.category}»
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {relatedQuery.data.map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/jobs/${item.id}`}
-                        className="border border-gray-200 rounded-lg p-3 hover:border-blue-400 transition-colors block"
-                      >
-                        <p className="font-medium text-sm text-gray-900 line-clamp-2">
-                          {item.title}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {item.companyName}
-                        </p>
-                      </Link>
-                    ))}
-                  </div>
+              <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
+                  <ApplicationForm
+                    job={job}
+                    existingRecord={existingRecord}
+                    onSubmitRecord={handleSaveApplication}
+                  />
                 </div>
-              )}
+
+                {relatedQuery.data && relatedQuery.data.length > 0 && (
+                  <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
+                    <h3 className="text-sm font-bold text-gray-900">
+                      Схожі вакансії ({job.category})
+                    </h3>
+                    <div className="space-y-2.5">
+                      {relatedQuery.data.map((item) => (
+                        <Link
+                          key={item.id}
+                          to={`/jobs/${item.id}`}
+                          className="border border-gray-200 rounded-xl p-3 hover:border-blue-400 hover:bg-blue-50/30 transition-colors block"
+                        >
+                          <p className="font-medium text-sm text-gray-900 line-clamp-1">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            {item.companyName}
+                          </p>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </AsyncStateView>
-      </div>
+          </div>
+        )}
+      </AsyncStateView>
+
+      <ConfirmModal
+        isOpen={confirmRemoveSaved}
+        title="Видалити вакансію зі збереженого?"
+        description={
+          job
+            ? `Ви дійсно хочете видалити «${job.title}» (${job.companyName}) зі збережених вакансій?`
+            : ''
+        }
+        onConfirm={() => {
+          if (!job) return;
+          toggleSavedJob(job);
+          setConfirmRemoveSaved(false);
+          onNotify('Видалено зі збереженого', 'info');
+        }}
+        onCancel={() => setConfirmRemoveSaved(false)}
+      />
     </div>
   );
 };

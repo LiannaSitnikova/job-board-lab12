@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useJobs } from '../hooks/useJobs';
 import { useJobBoardStore } from '../store/useJobBoardStore';
 import { StatusBadge } from '../components/StatusBadge';
 import { CustomApplicationForm } from '../components/CustomApplicationForm';
-import type { ApplicationStatus } from '../types/job';
+import { ConfirmModal } from '../components/ConfirmModal';
+import type { ApplicationStatus, JobApplicationRecord } from '../types/job';
 import type { CustomApplicationFormValues } from '../schemas/applicationSchema';
 
 interface ApplicationsPageProps {
@@ -11,20 +13,24 @@ interface ApplicationsPageProps {
 }
 
 export const ApplicationsPage = ({ onNotify }: ApplicationsPageProps) => {
-  const savedJobIds = useJobBoardStore((state) => state.savedJobIds);
   const applications = useJobBoardStore((state) => state.applications);
-  const toggleSavedJob = useJobBoardStore((state) => state.toggleSavedJob);
   const upsertApplication = useJobBoardStore((state) => state.upsertApplication);
   const updateApplicationStatus = useJobBoardStore(
     (state) => state.updateApplicationStatus
   );
   const removeApplication = useJobBoardStore((state) => state.removeApplication);
 
+  const [applicationToRemove, setApplicationToRemove] =
+    useState<JobApplicationRecord | null>(null);
+
   const { data } = useJobs({ page: 1, pageSize: 200 });
   const allJobs = data?.items ?? [];
-
-  const savedJobs = allJobs.filter((job) => savedJobIds.includes(job.id));
   const applicationList = Object.values(applications);
+
+  const appliedCount = applicationList.filter((i) => i.status === 'applied').length;
+  const interviewCount = applicationList.filter((i) => i.status === 'interview').length;
+  const offerCount = applicationList.filter((i) => i.status === 'offer').length;
+  const rejectedCount = applicationList.filter((i) => i.status === 'rejected').length;
 
   const handleAddCustom = (values: CustomApplicationFormValues) => {
     const customId = Date.now();
@@ -41,156 +47,150 @@ export const ApplicationsPage = ({ onNotify }: ApplicationsPageProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl shadow-md p-6 space-y-5">
-        <div className="flex flex-wrap justify-between items-center gap-2">
-          <h2 className="text-2xl font-bold text-gray-800">
-            Мої подачі ({applicationList.length})
-          </h2>
+      <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md mb-1.5">
+              Трекер кар&apos;єри
+            </span>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Мої подачі та етапи відбору
+            </h1>
+          </div>
           <Link
             to="/jobs"
-            className="text-sm font-medium text-blue-600 hover:underline"
+            className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
-            + Знайти вакансії
+           Перейти до каталогу
           </Link>
         </div>
 
-        <CustomApplicationForm onAddApplication={handleAddCustom} />
-
-        {applicationList.length === 0 ? (
-          <div className="text-center py-8 bg-gray-50 border border-dashed border-gray-300 rounded-lg">
-            <p className="text-sm text-gray-500">
-              Поки немає жодної зафіксованої подачі. Відгукніться на вакансію з
-              каталогу або додайте власну форму вище.
-            </p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
+            <p className="text-xs text-blue-700 font-medium">Подано</p>
+            <p className="text-xl font-bold text-blue-900 mt-0.5">{appliedCount}</p>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {applicationList.map((record) => {
-              const isApiJob = allJobs.some((item) => item.id === record.jobId);
+          <div className="bg-amber-50 border border-amber-100 rounded-xl p-3">
+            <p className="text-xs text-amber-700 font-medium">Співбесіда</p>
+            <p className="text-xl font-bold text-amber-900 mt-0.5">{interviewCount}</p>
+          </div>
+          <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+            <p className="text-xs text-emerald-700 font-medium">Оффер</p>
+            <p className="text-xl font-bold text-emerald-900 mt-0.5">{offerCount}</p>
+          </div>
+          <div className="bg-red-50 border border-red-100 rounded-xl p-3">
+            <p className="text-xs text-red-700 font-medium">Відмова</p>
+            <p className="text-xl font-bold text-red-900 mt-0.5">{rejectedCount}</p>
+          </div>
+        </div>
+      </div>
 
-              return (
-                <div
-                  key={record.jobId}
-                  className="border border-gray-200 rounded-xl p-4 bg-white flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4"
-                >
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {isApiJob ? (
-                        <Link
-                          to={`/jobs/${record.jobId}`}
-                          className="font-semibold text-base text-gray-900 hover:text-blue-600"
-                        >
-                          {record.jobTitle}
-                        </Link>
-                      ) : (
-                        <h3 className="font-semibold text-base text-gray-900">
-                          {record.jobTitle}
-                        </h3>
-                      )}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-5 bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
+          <CustomApplicationForm onAddApplication={handleAddCustom} />
+        </div>
+
+        <div className="lg:col-span-7 bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
+          <h2 className="text-lg font-bold text-gray-900">
+            Список зафіксованих подач ({applicationList.length})
+          </h2>
+
+          {applicationList.length === 0 ? (
+            <div className="text-center py-10 bg-gray-50 border border-dashed border-gray-300 rounded-xl px-4">
+              <p className="text-sm text-gray-600">
+                Поки немає жодної зафіксованої подачі. Відгукніться на вакансію в каталозі або додайте запис через форму ліворуч.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {applicationList.map((record) => {
+                const isApiJob = allJobs.some((item) => item.id === record.jobId);
+
+                return (
+                  <div
+                    key={record.jobId}
+                    className="border border-gray-200 rounded-xl p-4 bg-gray-50/50 space-y-3"
+                  >
+                    <div className="flex flex-wrap justify-between items-start gap-2">
+                      <div>
+                        {isApiJob ? (
+                          <Link
+                            to={`/jobs/${record.jobId}`}
+                            className="font-semibold text-base text-gray-900 hover:text-blue-600"
+                          >
+                            {record.jobTitle}
+                          </Link>
+                        ) : (
+                          <h3 className="font-semibold text-base text-gray-900">
+                            {record.jobTitle}
+                          </h3>
+                        )}
+                        <p className="text-xs text-gray-600 mt-0.5">
+                          {record.companyName} • {record.category} • Оновлено{' '}
+                          {record.updatedAt}
+                        </p>
+                      </div>
+
                       <StatusBadge status={record.status} />
                     </div>
 
-                    <p className="text-sm text-gray-600">
-                      {record.companyName} • {record.category} • Оновлено{' '}
-                      {record.updatedAt}
-                    </p>
-
                     {record.note && (
-                      <p className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3 py-2 mt-1">
+                      <p className="text-xs text-gray-700 bg-white border border-gray-200 rounded-lg px-3 py-2">
                         {record.note}
                       </p>
                     )}
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <select
-                      aria-label={`Статус для ${record.jobTitle}`}
-                      value={record.status}
-                      onChange={(e) => {
-                        updateApplicationStatus(
-                          record.jobId,
-                          e.target.value as ApplicationStatus
-                        );
-                        onNotify('Статус подачі оновлено', 'info');
-                      }}
-                      className="px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="applied">Подано</option>
-                      <option value="interview">Співбесіда</option>
-                      <option value="offer">Оффер</option>
-                      <option value="rejected">Відмова</option>
-                    </select>
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-gray-200/70">
+                      <select
+                        aria-label={`Статус для ${record.jobTitle}`}
+                        value={record.status}
+                        onChange={(e) => {
+                          updateApplicationStatus(
+                            record.jobId,
+                            e.target.value as ApplicationStatus
+                          );
+                          onNotify('Статус подачі оновлено', 'info');
+                        }}
+                        className="pl-3 pr-8 py-1.5 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="applied">Подано</option>
+                        <option value="interview">Співбесіда</option>
+                        <option value="offer">Оффер</option>
+                        <option value="rejected">Відмова</option>
+                      </select>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        removeApplication(record.jobId);
-                        onNotify('Подачу видалено', 'info');
-                      }}
-                      className="px-3 py-1.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200 rounded-md hover:bg-red-100 cursor-pointer"
-                    >
-                      Видалити
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setApplicationToRemove(record)}
+                        className="px-3 py-1.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200 rounded-lg hover:bg-red-100 cursor-pointer"
+                      >
+                        Видалити
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md p-6 space-y-4">
-        <h2 className="text-xl font-bold text-gray-800">
-          Збережені вакансії ({savedJobIds.length})
-        </h2>
-
-        {savedJobs.length === 0 ? (
-          <p className="text-sm text-gray-500">
-            Збережених вакансій поки немає. Натисніть «Зберегти» на будь-якій
-            картці в каталозі.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {savedJobs.map((job) => (
-              <div
-                key={job.id}
-                className="border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3"
-              >
-                <div>
-                  <Link
-                    to={`/jobs/${job.id}`}
-                    className="font-semibold text-sm text-gray-900 hover:text-blue-600"
-                  >
-                    {job.title}
-                  </Link>
-                  <p className="text-xs text-gray-600 mt-0.5">
-                    {job.companyName} • {job.location}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <Link
-                    to={`/jobs/${job.id}`}
-                    className="px-3 py-1.5 text-xs font-medium bg-gray-100 text-gray-800 rounded-md hover:bg-gray-200"
-                  >
-                    Детальніше
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleSavedJob(job);
-                      onNotify('Видалено зі збереженого', 'info');
-                    }}
-                    className="px-3 py-1.5 text-xs font-semibold bg-red-50 text-red-700 border border-red-200 rounded-md hover:bg-red-100 cursor-pointer"
-                  >
-                    Видалити зі збереженого
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <ConfirmModal
+        isOpen={Boolean(applicationToRemove)}
+        title="Видалити запис про подачу?"
+        description={
+          applicationToRemove
+            ? `Ви дійсно хочете видалити подачу на позицію «${applicationToRemove.jobTitle}» (${applicationToRemove.companyName})?`
+            : ''
+        }
+        onConfirm={() => {
+          if (!applicationToRemove) return;
+          removeApplication(applicationToRemove.jobId);
+          setApplicationToRemove(null);
+          onNotify('Подачу видалено', 'info');
+        }}
+        onCancel={() => setApplicationToRemove(null)}
+      />
     </div>
   );
 };

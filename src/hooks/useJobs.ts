@@ -4,16 +4,25 @@ import { jobRepository, type GetJobsParams } from '../repositories/jobRepository
 export function useJobs(params: Omit<GetJobsParams, 'signal'> = {}) {
   const search = params.search ?? '';
   const category = params.category ?? 'all';
+  const jobTypes = params.jobTypes ?? [];
+  const minSalary = params.minSalary ?? null;
+  const maxSalary = params.maxSalary ?? null;
   const sortBy = params.sortBy ?? 'newest';
   const page = params.page ?? 1;
-  const pageSize = params.pageSize ?? 8;
+  const pageSize = params.pageSize ?? 6;
 
   return useQuery({
-    queryKey: ['jobs', { search, category, sortBy, page, pageSize }],
+    queryKey: [
+      'jobs',
+      { search, category, jobTypes, minSalary, maxSalary, sortBy, page, pageSize },
+    ],
     queryFn: ({ signal }) =>
       jobRepository.getJobs({
         search,
         category,
+        jobTypes,
+        minSalary,
+        maxSalary,
         sortBy,
         page,
         pageSize,

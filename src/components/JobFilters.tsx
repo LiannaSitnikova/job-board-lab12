@@ -1,95 +1,163 @@
-import type { JobCategoryItem, JobSortBy } from '../types/job';
+import type { JobCategoryItem } from '../types/job';
 
 interface JobFiltersProps {
-  search: string;
   category: string;
-  sortBy: JobSortBy;
+  jobTypes: string[];
+  minSalary: string;
+  maxSalary: string;
   categories: JobCategoryItem[];
-  isFetching: boolean;
-  onSearchChange: (value: string) => void;
+  hasActiveFilters: boolean;
   onCategoryChange: (value: string) => void;
-  onSortChange: (value: JobSortBy) => void;
+  onToggleJobType: (type: string) => void;
+  onMinSalaryChange: (value: string) => void;
+  onMaxSalaryChange: (value: string) => void;
   onReset: () => void;
-  onRefresh: () => void;
 }
 
+const JOB_TYPE_OPTIONS = [
+  { value: 'full_time', label: 'Full-Time' },
+  { value: 'part_time', label: 'Part-Time' },
+  { value: 'contract', label: 'Contract' },
+  { value: 'freelance', label: 'Freelance' },
+];
+
 export const JobFilters = ({
-  search,
   category,
-  sortBy,
+  jobTypes,
+  minSalary,
+  maxSalary,
   categories,
-  isFetching,
-  onSearchChange,
+  hasActiveFilters,
   onCategoryChange,
-  onSortChange,
+  onToggleJobType,
+  onMinSalaryChange,
+  onMaxSalaryChange,
   onReset,
-  onRefresh,
 }: JobFiltersProps) => {
-  const hasActiveFilters =
-    search.trim().length > 0 || category !== 'all' || sortBy !== 'newest';
-
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-5 space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Пошук за назвою або компанією..."
-          aria-label="Пошук вакансій"
-          className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-        <select
-          value={category}
-          onChange={(e) => onCategoryChange(e.target.value)}
-          aria-label="Фільтр за категорією"
-          className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="all">Усі категорії</option>
-          {categories.map((item) => (
-            <option key={item.id} value={item.name}>
-              {item.name} ({item.jobsCount})
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={sortBy}
-          onChange={(e) => onSortChange(e.target.value as JobSortBy)}
-          aria-label="Сортування вакансій"
-          className="px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="newest">Спочатку новіші</option>
-          <option value="title-asc">Назва (А–Я)</option>
-          <option value="company-asc">Компанія (А–Я)</option>
-        </select>
-      </div>
-
-      <div className="flex flex-wrap justify-between items-center gap-2 text-xs text-gray-500">
-        <span>{isFetching ? 'Оновлення списку...' : 'Дані актуальні'}</span>
-
-        <div className="flex items-center gap-2">
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={onReset}
-              className="px-3 py-1.5 text-xs font-medium bg-white border border-gray-300 text-gray-600 rounded-md hover:bg-gray-100 cursor-pointer"
-            >
-              Скинути фільтри
-            </button>
-          )}
-
+    <aside className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-6">
+      <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+        <h2 className="text-base font-bold text-gray-900">Фільтри</h2>
+        {hasActiveFilters && (
           <button
             type="button"
-            onClick={onRefresh}
-            disabled={isFetching}
-            className="px-3 py-1.5 text-xs font-medium bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
+            onClick={onReset}
+            className="text-xs font-medium text-blue-600 hover:text-blue-800 cursor-pointer"
           >
-            {isFetching ? 'Оновлення...' : 'Оновити'}
+            Скинути все
           </button>
+        )}
+      </div>
+
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            Зарплата ($k / рік)
+          </h3>
+          <span className="text-[11px] text-gray-400">у тис. $</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div>
+            <label htmlFor="salary-min" className="sr-only">
+              Зарплата від (у тисячах)
+            </label>
+            <input
+              id="salary-min"
+              type="number"
+              min={0}
+              step={1}
+              value={minSalary}
+              onChange={(e) => onMinSalaryChange(e.target.value)}
+              placeholder="Від (напр. 47)"
+              className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="salary-max" className="sr-only">
+              Зарплата до (у тисячах)
+            </label>
+            <input
+              id="salary-max"
+              type="number"
+              min={0}
+              step={1}
+              value={maxSalary}
+              onChange={(e) => onMaxSalaryChange(e.target.value)}
+              placeholder="До (напр. 170)"
+              className="w-full px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
         </div>
       </div>
-    </div>
+
+      <div className="space-y-2.5 pt-2 border-t border-gray-100">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Тип роботи
+        </h3>
+        <div className="space-y-2">
+          {JOB_TYPE_OPTIONS.map((option) => {
+            const checked = jobTypes.includes(option.value);
+            return (
+              <label
+                key={option.value}
+                className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer select-none hover:text-gray-900"
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => onToggleJobType(option.value)}
+                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                />
+                <span>{option.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2.5 pt-2 border-t border-gray-100">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Категорії
+        </h3>
+        <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+          <label className="flex items-center justify-between gap-2 text-sm text-gray-700 py-1 cursor-pointer select-none hover:text-gray-900">
+            <span className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={category === 'all'}
+                onChange={() => onCategoryChange('all')}
+                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+              />
+              <span>Усі категорії</span>
+            </span>
+          </label>
+
+          {categories.map((item) => {
+            const checked = category === item.name;
+            return (
+              <label
+                key={item.id}
+                className="flex items-center justify-between gap-2 text-sm text-gray-700 py-1 cursor-pointer select-none hover:text-gray-900"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() =>
+                      onCategoryChange(checked ? 'all' : item.name)
+                    }
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
+                  />
+                  <span className="truncate">{item.name}</span>
+                </span>
+                <span className="text-xs text-gray-400 shrink-0">
+                  {item.jobsCount}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
   );
 };

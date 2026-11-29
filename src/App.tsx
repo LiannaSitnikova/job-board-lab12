@@ -1,20 +1,8 @@
-import { lazy, Suspense, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useState } from 'react';
+import { BrowserRouter } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { AppRouter } from './routes/AppRouter';
 import { ToastContainer, type ToastItemData } from './components/ToastContainer';
-
-const JobsPage = lazy(() =>
-  import('./pages/JobsPage').then((m) => ({ default: m.JobsPage }))
-);
-const JobDetailsPage = lazy(() =>
-  import('./pages/JobDetailsPage').then((m) => ({ default: m.JobDetailsPage }))
-);
-const ApplicationsPage = lazy(() =>
-  import('./pages/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage }))
-);
-const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
-);
 
 export function App() {
   const [toasts, setToasts] = useState<ToastItemData[]>([]);
@@ -31,27 +19,7 @@ export function App() {
   return (
     <BrowserRouter>
       <Layout>
-        <Suspense
-          fallback={
-            <div className="bg-white rounded-xl shadow-md p-8 text-center text-sm text-gray-500">
-              Завантаження сторінки...
-            </div>
-          }
-        >
-          <Routes>
-            <Route path="/" element={<Navigate to="/jobs" replace />} />
-            <Route path="/jobs" element={<JobsPage onNotify={pushToast} />} />
-            <Route
-              path="/jobs/:jobId"
-              element={<JobDetailsPage onNotify={pushToast} />}
-            />
-            <Route
-              path="/applications"
-              element={<ApplicationsPage onNotify={pushToast} />}
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
+        <AppRouter onNotify={pushToast} />
       </Layout>
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />

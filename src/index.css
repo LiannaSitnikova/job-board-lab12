@@ -11,3 +11,54 @@ select {
   background-size: 1rem 1rem;
   padding-right: 2.25rem;
 }
+
+.job-description p {
+  margin-bottom: 0.9rem;
+  line-height: 1.65;
+}
+
+.job-description h1,
+.job-description h2,
+.job-description h3,
+.job-description h4 {
+  color: #111827;
+  font-weight: 700;
+  margin-top: 1.35rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.job-description h2,
+.job-description h3 {
+  font-size: 1rem;
+}
+
+.job-description ul,
+.job-description ol {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.job-description ol {
+  list-style-type: decimal;
+}
+
+.job-description li {
+  line-height: 1.55;
+}
+
+.job-description strong,
+.job-description b {
+  color: #111827;
+  font-weight: 600;
+}
+
+.job-description a {
+  color: #2563eb;
+  text-decoration: underline;
+}
