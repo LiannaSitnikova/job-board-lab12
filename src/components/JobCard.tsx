@@ -34,7 +34,7 @@ export const JobCard = ({ job, isSaved, onToggleSave }: JobCardProps) => {
 
   return (
     <article className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs hover:border-blue-300 dark:hover:border-blue-500/60 hover:shadow-sm transition-all space-y-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           {job.companyLogo ? (
             <img
